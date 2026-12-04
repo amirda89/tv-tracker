@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from "react";
 
 const ITEMS_PER_PAGE = 5;
-const API_URL = "http://localhost:3001/api/media";
 
 export function useMediaLibrary() {
   const [library, setLibrary] = useState([]);
@@ -21,7 +20,9 @@ export function useMediaLibrary() {
   // Backend-ээс өгөгдлөө татах
   const fetchLibrary = async () => {
     try {
-      const res = await fetch(API_URL);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media`,
+      );
       const data = await res.json();
       setLibrary(data);
     } catch (err) {
@@ -166,11 +167,14 @@ export function useMediaLibrary() {
       item.status === "Completed" ? "Plan to Watch" : "Completed";
 
     try {
-      const res = await fetch(`${API_URL}/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media/${id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        },
+      );
       const updated = await res.json();
       setLibrary((prev) => prev.map((x) => (x.id === id ? updated : x)));
     } catch (err) {
@@ -182,7 +186,9 @@ export function useMediaLibrary() {
   const deleteItem = async (id) => {
     if (window.confirm("Remove this title from your tracker library?")) {
       try {
-        await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+        await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media/${id}`, {
+          method: "DELETE",
+        });
         setLibrary((prev) => prev.filter((x) => x.id !== id));
       } catch (err) {
         console.error("Failed to delete item", err);
@@ -195,22 +201,28 @@ export function useMediaLibrary() {
     try {
       if (formData.id) {
         // Update
-        const res = await fetch(`${API_URL}/${formData.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media/${formData.id}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          },
+        );
         const updated = await res.json();
         setLibrary((prev) =>
           prev.map((x) => (x.id === formData.id ? updated : x)),
         );
       } else {
         // Create
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
-        });
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          },
+        );
         const created = await res.json();
         setLibrary((prev) => [created, ...prev]);
       }
