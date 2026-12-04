@@ -118,7 +118,7 @@ export function useMediaLibrary() {
   const setFeaturedSpotlight = async (id) => {
     try {
       const res = await fetch(
-        `http://localhost:3001/api/media/${id}/spotlight`,
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media/${id}/spotlight`,
         {
           method: "PATCH",
         },
@@ -143,13 +143,16 @@ export function useMediaLibrary() {
     if (!item || item.type !== "Series") return;
 
     try {
-      const res = await fetch(`http://localhost:3001/api/media/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          is_quick_increment: true, // Backend рүү автоматаар анги/улирал шалгах хүсэлт явуулж байна
-        }),
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/media/${id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            is_quick_increment: true, // Backend рүү автоматаар анги/улирал шалгах хүсэлт явуулж байна
+          }),
+        },
+      );
       const updated = await res.json();
 
       setLibrary((prev) => prev.map((x) => (x.id === id ? updated : x)));
